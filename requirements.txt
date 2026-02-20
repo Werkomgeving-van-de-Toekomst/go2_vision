@@ -1,0 +1,27 @@
+# QR Code Scanner with Vision AI - Requirements
+# For Jetson NX with RealSense Camera
+
+# Core dependencies
+numpy>=1.20.0
+opencv-python>=4.5.0
+pyzbar>=0.1.9
+
+# RealSense camera
+pyrealsense2>=2.50.0
+
+# Optional: AI/ML dependencies for enhanced interpretation
+# Uncomment as needed
+
+# ONNX Runtime with CUDA (for Jetson NX optimization)
+# onnxruntime-gpu>=1.10.0
+
+# PyTorch with CUDA (for CLIP and other models)
+# torch>=1.10.0
+# torchvision>=0.11.0
+
+# Transformers for CLIP model
+# transformers>=4.20.0
+
+# Optional utilities
+# Pillow>=8.0.0
+# requests>=2.25.0

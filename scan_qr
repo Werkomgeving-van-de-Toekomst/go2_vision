@@ -1,0 +1,72 @@
+#!/bin/bash
+# QR Code Scanner Launcher for Jetson NX
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+echo "========================================"
+echo "  QR Code Scanner - Jetson NX"
+echo "========================================"
+echo ""
+
+# Check for headless mode
+HEADLESS=0
+for arg in "$@"; do
+    if [ "$arg" = "--no-display" ]; then
+        HEADLESS=1
+        break
+    fi
+done
+
+# For headless mode, use xvfb-run with xcb platform
+if [ $HEADLESS -eq 1 ]; then
+    export QT_QPA_PLATFORM=xcb
+    PYTHON_CMD="xvfb-run python3"
+else
+    PYTHON_CMD="python3"
+fi
+
+# Check for RealSense camera
+$PYTHON_CMD -c "import pyrealsense2 as rs; ctx = rs.context(); devices = ctx.query_devices(); exit(0 if len(devices) > 0 else 1)" 2>/dev/null
+if [ $? -ne 0 ]; then
+    echo "Warning: No RealSense camera detected!"
+    echo "Make sure the camera is connected."
+    echo ""
+fi
+
+# Parse arguments
+MODE="${1:-continuous}"
+shift 2>/dev/null || true
+
+case "$MODE" in
+    "single"|"--single"|"-s")
+        echo "Mode: Single scan"
+        $PYTHON_CMD qr_detector.py --single "$@"
+        ;;
+    "test"|"--test"|"-t")
+        echo "Mode: Test AI interpreter"
+        $PYTHON_CMD qr_vision_ai.py "$@"
+        ;;
+    "help"|"--help"|"-h")
+        echo "Usage: $0 [mode] [options]"
+        echo ""
+        echo "Modes:"
+        echo "  continuous  - Continuous scanning with display (default)"
+        echo "  single      - Scan once and exit"
+        echo "  test        - Test AI interpreter without camera"
+        echo ""
+        echo "Options:"
+        echo "  --no-depth      Disable 3D positioning"
+        echo "  --no-display    Disable preview window (headless mode for SSH)"
+        echo "  --interpreter   Set interpreter type (basic/clip)"
+        echo ""
+        echo "Examples:"
+        echo "  $0                    # Continuous scan"
+        echo "  $0 single             # Single scan"
+        echo "  $0 --no-display       # Continuous without display (SSH)"
+        ;;
+    *)
+        echo "Mode: Continuous scanning"
+        $PYTHON_CMD qr_detector.py "$@"
+        ;;
+esac
